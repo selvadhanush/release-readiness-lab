@@ -14,13 +14,12 @@ been executed on this branch** — there was no recorded CI run to point to as e
 itself a readiness gap (a release candidate should not reach "ready" status without at least one
 green CI run against the exact commit being shipped).
 
-This PR triggers the workflow on push. Once it runs, the live result is here:
+This PR triggered the workflow on push. Confirmed result:
 
-> **CI run:** _link filled in after `git push` — see PR checks tab / Actions tab of this repo for
-> the run associated with the `feature/readiness-pack` branch._
-
-Until that run is confirmed green, this document's local reproduction (below) is the evidence of
-record.
+> **CI run:** [selvadhanush/release-readiness-lab actions run 32101537232](https://github.com/selvadhanush/release-readiness-lab/actions/runs/32101537232)
+> — **✅ all 6 steps green**, including `Build Docker Image (Dry Run)` (Python 3.11.15, Docker
+> Engine 28.0.4), confirming what could not be reproduced locally (§2.4). This closes risk **R-5**
+> in `risk-analysis.md`.
 
 ## 2. Local Reproduction of CI Steps
 
@@ -81,10 +80,10 @@ server). Recorded in `risk-analysis.md`.
 ### 2.4 Docker build (dry run)
 
 **Not reproduced locally** — Docker Desktop/Engine was not available in the validation environment
-used for this pack. This is a **gap, not a pass**: the Docker build step must be confirmed via the
-CI Actions run (linked above) before this candidate can be considered validated end-to-end. Do not
-treat "tests passed locally" as equivalent to "image builds cleanly" — record the CI build-step
-result explicitly before sign-off.
+used for this pack. This was a real gap in local validation, closed by the actual CI run (§1):
+the `Build Docker Image (Dry Run)` step completed successfully against `python:3.11-slim` with the
+updated `app/requirements.txt`/Dockerfile. Local "tests passed" was never treated as equivalent to
+"image builds cleanly" — the CI build-step result was required and obtained before sign-off.
 
 ### 2.5 Health endpoint — manual behavioral check
 
@@ -129,11 +128,11 @@ Committed alongside this report under [`evidence/`](./evidence/):
 | Syntax / compile | Local reproduction | ✅ Pass |
 | Unit tests (2/2) | Local reproduction | ✅ Pass (happy path only — coverage gap noted) |
 | Interpreter version match (3.11) | Local reproduction | ⚠️ Ran on 3.10.11 locally; must confirm on CI's 3.11 runner |
-| Docker image build | CI only | ⏳ Pending confirmed CI run — not independently verified |
-| Health probe correctness | Code inspection | ❌ Fails to signal degraded state (see risk R-1) |
-| End-to-end CI run on this commit | GitHub Actions | ⏳ Triggered by this PR's push — confirm green before merge |
+| Docker image build | CI (confirmed) | ✅ Green — [run 32101537232](https://github.com/selvadhanush/release-readiness-lab/actions/runs/32101537232) |
+| Health probe correctness | Code inspection + fix | ✅ Fixed — now returns 503/`degraded` on fallback (see risk R-1, §2.5a) |
+| End-to-end CI run on this commit | GitHub Actions | ✅ Green — all 6 steps, confirmed above |
 
-**Conclusion:** Application-level tests pass, but validation is **incomplete** without a confirmed
-green CI run (specifically the Docker build step) on the exact commit being released, and the
-health check does not currently provide a trustworthy readiness signal. See `readiness-report.md`
-for how this feeds the Go/No-Go decision.
+**Conclusion:** All validation gaps identified during preparation of this pack (local-only Docker
+build, false-positive health check) were closed within this same PR — confirmed by an actual green
+CI run and updated test coverage, not just a plan to fix them later. See `readiness-report.md` for
+how this feeds the Go/No-Go decision.

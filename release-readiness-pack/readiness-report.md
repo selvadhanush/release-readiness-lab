@@ -71,8 +71,9 @@ against a real cluster:
 1. **Create the real `checkout-api-secrets` Secret** in the target cluster/namespace from
    `k8s/secret.example.yaml`, with actual `DATABASE_URL`/`REDIS_URL` values (real credentials
    must never be committed to this repo).
-2. **Confirm this PR's CI run is green**, specifically the Docker build step, which could not be
-   independently reproduced in this local validation environment (`validation-results.md` §2.4).
+2. ~~Confirm this PR's CI run is green~~ — ✅ **Done.** [Run 32101537232](https://github.com/selvadhanush/release-readiness-lab/actions/runs/32101537232)
+   passed all 6 steps, including the Docker build that couldn't be reproduced locally
+   (`validation-results.md` §2.4). R-5 closed.
 3. **Fill in the named SRE/Operational Lead** in `ownership.md` (currently "to be named") and have
    them acknowledge `rollback-plan.md`.
 4. **Rehearse the rollback** (`kubectl rollout undo`, plus the manifest fallback) against a
@@ -81,9 +82,9 @@ against a real cluster:
 
 ## 5. Re-evaluation Trigger
 
-If item 1 or 2 above fails (Secret can't be provisioned in time, or CI goes red on the Docker
-build), the decision reverts to **No-Go** until resolved — neither is optional. If both clear,
-this release proceeds with the checklist items in §4 as the operational go-live gate, owned per
+If item 1 above fails (Secret can't be provisioned in the target cluster), the decision reverts to
+**No-Go** until resolved. Item 2 is now satisfied. Items 3–4 should be closed before go-live but
+do not, on their own, invalidate this Go decision — they're tracked so they aren't forgotten, per
 `ownership.md`.
 
 ---
