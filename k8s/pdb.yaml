@@ -1,0 +1,13 @@
+# Addresses release-readiness-pack risk R-8 (Low): with 3 replicas and no PodDisruptionBudget,
+# a voluntary disruption (node drain, cluster upgrade) could in theory evict more pods at once
+# than desired. minAvailable: 2 keeps at least 2/3 replicas up during voluntary disruptions.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: checkout-api-pdb
+  namespace: checkout-system
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: checkout-api

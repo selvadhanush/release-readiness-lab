@@ -21,12 +21,22 @@ spec:
       containers:
       - name: checkout-api
         image: kalvium/checkout-api:v2.4
-        imagePullPolicy: IfNotPresent
+        # imagePullPolicy changed from IfNotPresent -> Always (release-readiness-pack R-3):
+        # with a mutable tag, IfNotPresent risks a node serving a stale cached image after a
+        # same-tag fix is pushed. Always is the interim mitigation; pinning by immutable digest
+        # (captured from the CI build) is the longer-term fix — see dependency-checks.md.
+        imagePullPolicy: Always
         ports:
         - containerPort: 5000
         envFrom:
         - configMapRef:
             name: checkout-api-config
+        # Closes R-1/R-2: DATABASE_URL/REDIS_URL now come from a Secret, not the ConfigMap.
+        # See k8s/secret.example.yaml. If checkout-api-secrets does not exist in the cluster,
+        # pods will fail to start (CreateContainerConfigError) instead of silently falling back
+        # to in-memory SQLite / local cache.
+        - secretRef:
+            name: checkout-api-secrets
         resources:
           requests:
             memory: "128Mi"

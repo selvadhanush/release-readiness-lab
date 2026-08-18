@@ -45,10 +45,15 @@ def health():
         redis_status = "warning_fallback_local"
         logger.warning("REDIS_URL is not set! Using volatile local in-memory dict cache fallback.")
 
-    status_code = 200
-    
+    # Readiness fix (release-readiness-pack R-1): previously this endpoint always returned 200,
+    # so Kubernetes readiness/liveness probes could not distinguish "fully healthy" from
+    # "silently degraded onto volatile per-pod fallbacks." Report 503 while on any fallback so
+    # probes, dashboards, and alerting can actually see this state.
+    degraded = db_status != "connected" or redis_status != "connected"
+    status_code = 503 if degraded else 200
+
     return jsonify({
-        "status": "healthy",
+        "status": "degraded" if degraded else "healthy",
         "version": VERSION,
         "checks": {
             "database": db_status,
