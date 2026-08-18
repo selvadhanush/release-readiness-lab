@@ -1,0 +1,4 @@
+# Dev/test-only dependencies. Installed in CI for testing; must NOT be installed into the
+# production Docker image (see release-readiness-pack/dependency-checks.md R-4).
+-r requirements.txt
+pytest==8.0.2
